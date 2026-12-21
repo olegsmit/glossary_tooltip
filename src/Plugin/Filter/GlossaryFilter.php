@@ -2,11 +2,13 @@
 
 namespace Drupal\glossary_tooltip\Plugin\Filter;
 
+use Drupal\Component\Utility\Html;
+use Drupal\Component\Utility\Unicode;
 use Drupal\filter\FilterProcessResult;
 use Drupal\filter\Plugin\FilterBase;
 
 /**
- * Highlights glossary terms in text and adds their description.
+ * Highlights glossary terms in text.
  *
  * @Filter(
  *   id = "glossary_tooltip",
@@ -22,7 +24,44 @@ class GlossaryFilter extends FilterBase {
    * {@inheritdoc}
    */
   public function process($text, $langcode) {
-    return new FilterProcessResult($text);
+    $result = new FilterProcessResult($text);
+    $result->addCacheTags(['taxonomy_term_list']);
+
+    $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties([
+      'vid' => 'glossary',
+      'status' => 1,
+    ]);
+    if (!$terms) {
+      return $result;
+    }
+
+    $by_name = [];
+    foreach ($terms as $term) {
+      $by_name[mb_strtolower($term->getName())] = $term;
+    }
+
+    $names = array_map(function ($name) {
+      return preg_quote($name, '/');
+    }, array_keys($by_name));
+
+    // Whole words only, and not inside HTML tags.
+    $pattern = '/\b(' . implode('|', $names) . ')\b(?![^<]*>)/iu';
+
+    $text = preg_replace_callback($pattern, function ($match) use ($by_name) {
+      $term = $by_name[mb_strtolower($match[1])];
+      $description = Html::decodeEntities(strip_tags($term->getDescription() ?? ''));
+
+      $tooltip = Html::escape(Unicode::truncate($description, 100, TRUE, TRUE));
+      if (mb_strlen($description) > 100) {
+        $tooltip .= ' <a href="' . $term->toUrl()->toString() . '">' . $this->t('Read more') . '</a>';
+      }
+
+      return '<span class="glossary-term" tabindex="0">' . $match[1]
+        . '<span class="glossary-term__tooltip">' . $tooltip . '</span></span>';
+    }, $text);
+
+    $result->setProcessedText($text);
+    return $result;
   }
 
 }
