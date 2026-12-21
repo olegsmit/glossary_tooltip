@@ -35,7 +35,7 @@ class GlossaryFilter extends FilterBase {
       return $result;
     }
 
-    $result->addAttachments(['library' => ['glossary_tooltip/tooltip']]);    
+    $result->addAttachments(['library' => ['glossary_tooltip/tooltip']]);
 
     $by_name = [];
     foreach ($terms as $term) {
@@ -49,7 +49,7 @@ class GlossaryFilter extends FilterBase {
     // Whole words only, and not inside HTML tags.
     $pattern = '/\b(' . implode('|', $names) . ')\b(?![^<]*>)/iu';
 
-    $text = preg_replace_callback($pattern, function ($match) use ($by_name) {
+    $replace = function ($match) use ($by_name) {
       $term = $by_name[mb_strtolower($match[1])];
       $description = Html::decodeEntities(strip_tags($term->getDescription() ?? ''));
 
@@ -60,7 +60,16 @@ class GlossaryFilter extends FilterBase {
 
       return '<span class="glossary-term" tabindex="0">' . $match[1]
         . '<span class="glossary-term__tooltip">' . $tooltip . '</span></span>';
-    }, $text);
+    };
+
+    // Skip words inside links.
+    $parts = preg_split('/(<a\b.*?<\/a>)/is', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+    foreach ($parts as $i => $part) {
+      if ($i % 2 === 0) {
+        $parts[$i] = preg_replace_callback($pattern, $replace, $part);
+      }
+    }
+    $text = implode('', $parts);
 
     $result->setProcessedText($text);
     return $result;
