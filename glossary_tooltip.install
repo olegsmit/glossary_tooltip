@@ -5,6 +5,7 @@
  * Install, update and uninstall functions for the Glossary Tooltip module.
  */
 
+use Drupal\filter\Entity\FilterFormat;
 use Drupal\taxonomy\Entity\Vocabulary;
 
 /**
@@ -18,5 +19,11 @@ function glossary_tooltip_install() {
       'name' => 'Glossary',
       'description' => 'Terms highlighted in content by the Glossary Tooltip module.',
     ])->save();
+  }
+
+  foreach (['basic_html', 'full_html'] as $format_id) {
+    if ($format = FilterFormat::load($format_id)) {
+      $format->setFilterConfig('glossary_tooltip', ['status' => TRUE])->save();
+    }
   }
 }
