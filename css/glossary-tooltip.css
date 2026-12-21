@@ -1,0 +1,32 @@
+.glossary-term {
+  position: relative;
+  border-bottom: 1px dashed currentColor;
+  cursor: pointer;
+}
+
+.glossary-term__tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 10;
+  width: 260px;
+  padding: 12px 16px;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  line-height: 1.4;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  cursor: auto;
+}
+
+.glossary-term.is-open .glossary-term__tooltip {
+  display: block;
+}
+
+.glossary-term__tooltip a {
+  display: inline-block;
+  margin-top: 8px;
+}

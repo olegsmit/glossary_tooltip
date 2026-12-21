@@ -35,6 +35,8 @@ class GlossaryFilter extends FilterBase {
       return $result;
     }
 
+    $result->addAttachments(['library' => ['glossary_tooltip/tooltip']]);    
+
     $by_name = [];
     foreach ($terms as $term) {
       $by_name[mb_strtolower($term->getName())] = $term;
