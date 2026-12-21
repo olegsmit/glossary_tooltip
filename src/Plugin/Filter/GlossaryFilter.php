@@ -21,14 +21,19 @@ use Drupal\filter\Plugin\FilterBase;
 class GlossaryFilter extends FilterBase {
 
   /**
+   * The glossary vocabulary ID.
+   */
+  const VOCABULARY = 'glossary';
+
+  /**
    * {@inheritdoc}
    */
   public function process($text, $langcode) {
     $result = new FilterProcessResult($text);
-    $result->addCacheTags(['taxonomy_term_list']);
+    $result->addCacheTags(['taxonomy_term_list:' . self::VOCABULARY]);
 
     $terms = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->loadByProperties([
-      'vid' => 'glossary',
+      'vid' => self::VOCABULARY,
       'status' => 1,
     ]);
     if (!$terms) {
@@ -45,7 +50,9 @@ class GlossaryFilter extends FilterBase {
     $names = array_map(function ($name) {
       return preg_quote($name, '/');
     }, array_keys($by_name));
-
+    usort($names, function ($a, $b) {
+      return mb_strlen($b) - mb_strlen($a);
+    });
     // Whole words only, and not inside HTML tags.
     $pattern = '/\b(' . implode('|', $names) . ')\b(?![^<]*>)/iu';
 
