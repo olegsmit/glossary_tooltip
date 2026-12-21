@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Glossary Tooltip module.
+ */
+
+use Drupal\taxonomy\Entity\Vocabulary;
+
+/**
+ * Implements hook_install().
+ */
+function glossary_tooltip_install() {
+  // Vocabulary may remain after uninstall.
+  if (!Vocabulary::load('glossary')) {
+    Vocabulary::create([
+      'vid' => 'glossary',
+      'name' => 'Glossary',
+      'description' => 'Terms highlighted in content by the Glossary Tooltip module.',
+    ])->save();
+  }
+}
