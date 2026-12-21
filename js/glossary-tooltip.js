@@ -7,15 +7,26 @@
   }
 
   // Shift the tooltip so it stays inside the screen.
-  function keepInViewport(tooltip) {
-    tooltip.style.marginLeft = '0px';
-    var rect = tooltip.getBoundingClientRect();
+  function keepInViewport(term) {
+    var tooltip = term.querySelector('.glossary-term__tooltip');
     var gap = 8;
-    if (rect.left < gap) {
-      tooltip.style.marginLeft = (gap - rect.left) + 'px';
+    var area = term.closest('div') || document.documentElement;
+    var areaRect = area.getBoundingClientRect();
+    var left = Math.max(gap, areaRect.left);
+    var right = Math.min(document.documentElement.clientWidth - gap, areaRect.right);
+
+    term.classList.remove('is-below');
+    tooltip.style.setProperty('--shift', '0px');
+    var rect = tooltip.getBoundingClientRect();
+
+    if (rect.top < gap) {
+      term.classList.add('is-below');
     }
-    else if (rect.right > window.innerWidth - gap) {
-      tooltip.style.marginLeft = (window.innerWidth - gap - rect.right) + 'px';
+    if (rect.left < left) {
+      tooltip.style.setProperty('--shift', (left - rect.left) + 'px');
+    }
+    else if (rect.right > right) {
+      tooltip.style.setProperty('--shift', (right - rect.right) + 'px');
     }
   }
 
@@ -30,7 +41,7 @@
           closeAll();
           if (!wasOpen) {
             term.classList.add('is-open');
-            keepInViewport(term.querySelector('.glossary-term__tooltip'));
+            keepInViewport(term);
           }
         });
       });
